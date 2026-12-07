@@ -1,5 +1,5 @@
 {
-  "version": "0.5.0",
+  "version": "0.6.0",
   "schemas": {
     "rime/speech_to_text.proto": "02f808697824ae78c675857aa69bed8d1182f84f33620675657b0735b029afc4",
     "rime/text_to_speech.proto": "9fab8a825c54d182341ab11913fe63cdc20dad30eb1a63f66cf85955c96804c5",
