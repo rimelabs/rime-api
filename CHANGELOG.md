@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.0](https://github.com/rimelabs/rime-api/compare/v0.5.0...v0.6.0) (2026-12-07)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** The text-to-speech WebSocket refuses credentials in `config`. The AsyncAPI `config` message no longer has `authorization` or `license`, and a `config` that sets them closes the connection with code 1008. Send credentials in the `Authorization` header of the upgrade request. Word timestamp offsets now start from the audio as delivered and scale with `time_scale_factor`. Each span is now a word of the request text as sent, not of the normalized text, except on Mist v3 voices.
+
+### Features
+
+* **api:** sync public API definitions ([#22](https://github.com/rimelabs/rime-api/issues/22)) ([d0f4524](https://github.com/rimelabs/rime-api/commit/d0f4524cdb2a3c91e405c2bcc3cf0da742fa746e))
+
 ## [0.5.0](https://github.com/rimelabs/rime-api/compare/v0.4.1...v0.5.0) (2026-11-02)
 
 
