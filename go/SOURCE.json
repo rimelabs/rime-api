@@ -4,8 +4,8 @@
     "google/protobuf/duration.proto": "a3f7301ff2956ec2e30c2241ece07197e4a86c752348d5607224819d4921c9fe",
     "google/rpc/status.proto": "3b5c712455570ac4342dd3c521c4c11011652ae9a0fbca75ba22fcc45c6e1991",
     "rime/speech_to_text.proto": "02f808697824ae78c675857aa69bed8d1182f84f33620675657b0735b029afc4",
-    "rime/text_to_speech.proto": "9fab8a825c54d182341ab11913fe63cdc20dad30eb1a63f66cf85955c96804c5",
+    "rime/text_to_speech.proto": "96e2c9f8eb423383209e8e8d2282444d892113430a36ef79048fdbbd6805c5ad",
     "speech_to_text.asyncapi.yaml": "5e4cfc95751e592aea2aec640684da2cbe0665ce7a627aba547becd6fd0c192d",
-    "text_to_speech.asyncapi.yaml": "69676b6f6aab8a061defc625bc772e38c3eaedc07407ac0525579adfb0051a08"
+    "text_to_speech.asyncapi.yaml": "2bef235b21ea31598ea89cb806196d2864a717456a7581f8ccaa2df6fb66d116"
   }
 }
