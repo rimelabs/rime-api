@@ -132,13 +132,11 @@ message CodaParameters {
   reserved "temperature", "top_k", "top_p", "repetition_penalty", "max_tokens", "min_tokens", "seed";
 
   // Streaming text input (`SynthesizeStreaming` / WebSocket `text`) only:
-  // number of leading text tokens prefilled as a lookahead block so the first
-  // audio frames have content context. Higher values improve content
-  // robustness at the start of the utterance but delay the first audio until
-  // that many text tokens have arrived. Clamped to the tokens available when
-  // generation starts. Defaults to 0, which reproduces upstream Qwen3-TTS's
-  // exact streaming layout. Ignored for one-shot synthesis (which always sees
-  // the complete text up front).
+  // leading model tokens (subword units, not words) prefilled before each
+  // generation starts. Generation waits until more than this many tokens of
+  // complete text reach the synthesizer, or starts with available text on
+  // end-of-text. Defaults to 8; set 0 to start on the first chunk. Ignored for
+  // one-shot synthesis and requests with a custom lexicon.
   optional int32 text_lookahead_tokens = 8;
 }
 
@@ -334,6 +332,12 @@ enum SpeakerAge {
 // before the socket opens (HTTP 401 when missing or invalid, 503 when the
 // server cannot check it now). Credentials in
 // `config` are refused. Debug builds skip auth.
+//
+// Shutdown: a server that is shutting down takes no new connection, and
+// serves the connections already open until they end or its connection grace
+// runs out. After the grace it refuses a `start`, and closes each connection
+// with code 1001 once every context open on it has reached its terminal
+// event.
 
 // Client -> server. Exactly one message per WebSocket frame.
 message WebSocketRequest {

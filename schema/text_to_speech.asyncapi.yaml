@@ -466,9 +466,11 @@ components:
             textLookaheadTokens:
               type: integer
               description: >-
-                Streaming text input only: number of leading text tokens
-                prefilled as a lookahead block before generation starts.
-                Defaults to 0. Ignored for one-shot synthesis.
+                Streaming text input only: leading model tokens prefilled before
+                each generation starts. Waits until more than this many tokens
+                of complete text reach Coda, or starts on `end`. Defaults to 8;
+                set 0 to start on the first chunk. Ignored for one-shot
+                synthesis and requests with a custom lexicon.
         mistParameters:
           type: object
           properties:
