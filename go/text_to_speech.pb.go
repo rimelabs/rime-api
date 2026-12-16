@@ -774,13 +774,11 @@ func (x *AudioParameters) GetTimeScaleFactor() float32 {
 type CodaParameters struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Streaming text input (`SynthesizeStreaming` / WebSocket `text`) only:
-	// number of leading text tokens prefilled as a lookahead block so the first
-	// audio frames have content context. Higher values improve content
-	// robustness at the start of the utterance but delay the first audio until
-	// that many text tokens have arrived. Clamped to the tokens available when
-	// generation starts. Defaults to 0, which reproduces upstream Qwen3-TTS's
-	// exact streaming layout. Ignored for one-shot synthesis (which always sees
-	// the complete text up front).
+	// leading model tokens (subword units, not words) prefilled before each
+	// generation starts. Generation waits until more than this many tokens of
+	// complete text reach the synthesizer, or starts with available text on
+	// end-of-text. Defaults to 8; set 0 to start on the first chunk. Ignored for
+	// one-shot synthesis and requests with a custom lexicon.
 	TextLookaheadTokens *int32 `protobuf:"varint,8,opt,name=text_lookahead_tokens,json=textLookaheadTokens,proto3,oneof" json:"text_lookahead_tokens,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
