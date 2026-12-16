@@ -59,7 +59,10 @@ info:
     gateway marks the request with `x-rime-authentication: themis`. Missing or
     invalid credentials return HTTP 401;
     temporary authentication unavailability returns HTTP 503. Neither response
-    opens a connection. An upgrade marked `x-rime-authentication: legacy` is
+    opens a connection. A refused upgrade carries an `x-request-id` header and
+    the JSON body
+    `{"error": {"kind": "<kind>", "message": "<message>", "requestId": "..."}}`,
+    with `Retry-After: 1` on a 503. An upgrade marked `x-rime-authentication: legacy` is
     refused with HTTP 401. So is an unmarked upgrade when the engine takes
     its license in the request body.
 
@@ -466,9 +469,11 @@ components:
             textLookaheadTokens:
               type: integer
               description: >-
-                Streaming text input only: number of leading text tokens
-                prefilled as a lookahead block before generation starts.
-                Defaults to 0. Ignored for one-shot synthesis.
+                Streaming text input only: leading model tokens prefilled before
+                each generation starts. Waits until more than this many tokens
+                of complete text reach Coda, or starts on `end`. Defaults to 8;
+                set 0 to start on the first chunk. Ignored for one-shot
+                synthesis and requests with a custom lexicon.
         mistParameters:
           type: object
           properties:
