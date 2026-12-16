@@ -93,6 +93,10 @@ and [PyPI pending publisher guide](https://docs.pypi.org/trusted-publishers/crea
    before accepting the version increase. While below 1.0, breaking changes
    increase the minor version. Compatibility checks still apply.
 4. Wait for checks on the latest release PR commit, then merge the PR.
+   If the PR shows **Some checks are waiting for approval**, select
+   **Approve workflows to run** and wait for those checks. GitHub holds the
+   PR's own `Check packages` run for approval. Until it passes, the required
+   checks show as expected, even when the dispatched run passed.
    Merging authorizes publication to both registries. Do not enable automatic
    merging on release PRs. You can leave the PR open to collect more changes.
 5. Wait for `Check packages`, `Select checked release`, and `Release packages`
