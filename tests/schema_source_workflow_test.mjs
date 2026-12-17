@@ -20,7 +20,7 @@ async function run({fork = false, dispatch = false, requested = "", closed = fal
   const context = {
     repo: {owner: "rimelabs", repo: "rime-api"},
     payload: dispatch ? {} : {pull_request: {number: 42}},
-    eventName: dispatch ? "workflow_dispatch" : "pull_request_target",
+    eventName: dispatch ? "workflow_dispatch" : "pull_request",
     sha: "b".repeat(40), serverUrl: "https://github.com", runId: 1,
   };
   let error;
@@ -30,11 +30,11 @@ async function run({fork = false, dispatch = false, requested = "", closed = fal
   return {statuses, outputs, error};
 }
 
-test("fork events stop before the credentialed step, while maintainer dispatch can proceed", async () => {
+test("fork events stop before posting a status, while maintainer dispatch can proceed", async () => {
   const blocked = await run({fork: true});
   assert.match(blocked.error.message, /maintainer must dispatch/);
-  assert.equal(blocked.outputs.sha, "a".repeat(40));
-  assert.equal(blocked.statuses[0].state, "pending");
+  assert.equal(blocked.outputs.sha, undefined);
+  assert.deepEqual(blocked.statuses, []);
   assert.equal((await run({fork: true, dispatch: true, requested: "42"})).error, undefined);
 });
 
