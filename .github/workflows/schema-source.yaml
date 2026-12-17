@@ -1,6 +1,6 @@
 name: Verify schema source
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
   push:
@@ -41,12 +41,13 @@ jobs:
               throw new Error('Supply a valid PR number');
             }
             let sha = context.sha;
-            let requiresApproval = false;
             if (number) {
               const {data: pr} = await github.rest.pulls.get({...context.repo, pull_number: number});
               if (pr.state !== 'open' || pr.base.ref !== 'main') throw new Error('Expected an open PR against main');
               sha = pr.head.sha;
-              requiresApproval = pr.head.repo.full_name !== `${context.repo.owner}/${context.repo.repo}` && context.eventName !== 'workflow_dispatch';
+              if (pr.head.repo.full_name !== `${context.repo.owner}/${context.repo.repo}` && context.eventName !== 'workflow_dispatch') {
+                throw new Error('A maintainer must dispatch source verification for a fork PR');
+              }
             }
             core.setOutput('sha', sha);
             await github.rest.repos.createCommitStatus({
@@ -54,7 +55,6 @@ jobs:
               description: 'Checking exported schemas against the recorded source',
               target_url: `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`,
             });
-            if (requiresApproval) throw new Error('A maintainer must dispatch source verification for a fork PR');
       - uses: astral-sh/setup-uv@v7
       # Never check out, import, or execute code from the candidate commit.
       # No shared build cache or artifacts are used by this credentialed step.

@@ -44,11 +44,16 @@ recorded source revision. It also checks that the revision belongs to `rime/main
 It posts the **Schema source** commit status. Require this status before merging
 into `main`.
 
-This workflow runs trusted code from `main`. It reads candidate files as data
-through the GitHub API. It never checks out or executes candidate code with the
-private-source credential, and it does not upload private source files or print
-schema differences. Normal package checks do not receive that credential. Fork PRs require a
-maintainer to dispatch this source check before it accesses the private source.
+The verification script and its tools come from `main`. The workflow reads
+candidate files as data through the GitHub API. It never checks out or executes
+candidate code with the private-source credential, and it does not upload private
+source files or print schema differences. Normal package checks do not receive
+that credential. On a PR from this repository, the workflow runs on the
+`pull_request` event, so the workflow file comes from the PR. Anyone who can push
+a branch here can already run a workflow with repository secrets, so this adds
+no access. GitHub blocks `pull_request_target` on public repositories by default.
+Fork PRs get no secrets on `pull_request`. A maintainer must dispatch this source
+check from `main` for a fork PR.
 
 Schema edits belong in `rime`; export them through Copybara. If an existing export
 must be recovered, first compare every exported file with the proposed source
