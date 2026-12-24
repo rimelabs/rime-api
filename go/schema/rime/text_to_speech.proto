@@ -9,10 +9,14 @@ service TextToSpeech {
   rpc Synthesize(SynthesisRequest) returns (stream SynthesisResponseStream) {}
   // Streaming text input: the client feeds text incrementally into a single
   // continuous synthesis. The FIRST client message MUST set `header` (all
-  // synthesis params; its `text` field may carry the first chunk or be empty);
-  // subsequent messages set `text_chunk`. End-of-input is `end` or the client
-  // half-closing the request stream, and `stop` ends the synthesis early.
-  // Audio frames stream back as they are produced.
+  // synthesis params; its `text` field may carry the first chunk or be empty)
+  // and MUST arrive within the engine's stream start timeout of the call
+  // opening (10 seconds by default), or the call ends with DEADLINE_EXCEEDED;
+  // an engine that begins draining while it waits for the header ends the
+  // call with UNAVAILABLE instead. Subsequent messages set `text_chunk`.
+  // End-of-input is `end` or the client half-closing the request stream, and
+  // `stop` ends the synthesis early. Audio frames stream back as they are
+  // produced.
   rpc SynthesizeStreaming(stream StreamingSynthesisRequest) returns (stream SynthesisResponseStream) {}
   rpc NormalizeText(NormalizeTextRequest) returns (NormalizeTextResponse) {}
   rpc GetSupportedLanguages(GetSupportedLanguagesRequest) returns (GetSupportedLanguagesResponse) {}
@@ -87,7 +91,7 @@ message SynthesisRequest {
   // Per-request pronunciation overrides. Validated against the request
   // language's phonology (an ill-formed entry fails the request) and applied by
   // the segmenter and the pronunciation stages. See
-  // engine/src/pipeline/pronunciation.rs.
+  // engine/stages/src/pipeline/pronunciation.rs.
   repeated PronunciationEntry custom_lexicon = 11;
 }
 
@@ -119,8 +123,13 @@ message SynthesisResponseTrailer {
 }
 
 message AudioParameters {
-  // Equivalent to the HTTP `Accept` header.
-  // Examples: "audio/wav", "audio/mpeg", "audio/ogg;codecs=opus", "audio/l16".
+  // The format of the audio, as a media type or its short name, matched
+  // case-insensitively. Examples: "audio/wav" or "wav", "audio/mpeg" or
+  // "mp3", "audio/ogg;codecs=opus" or "ogg", "audio/webm;codecs=opus" or
+  // "webm", "audio/pcm" or "pcm" (16-bit little-endian samples; "audio/l16"
+  // and "l16" name the same), "audio/pcmu" or "mulaw". "*/*" and
+  // "application/octet-stream" select WAV. Required: an absent, empty or
+  // unsupported value ends the call with INVALID_ARGUMENT.
   optional string audio_format = 1;
 
   optional int32 sampling_rate = 2;

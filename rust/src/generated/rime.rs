@@ -70,7 +70,7 @@ pub struct SynthesisRequest {
     /// Per-request pronunciation overrides. Validated against the request
     /// language's phonology (an ill-formed entry fails the request) and applied by
     /// the segmenter and the pronunciation stages. See
-    /// engine/src/pipeline/pronunciation.rs.
+    /// engine/stages/src/pipeline/pronunciation.rs.
     #[prost(message, repeated, tag = "11")]
     pub custom_lexicon: ::prost::alloc::vec::Vec<PronunciationEntry>,
 }
@@ -113,8 +113,13 @@ pub struct SynthesisResponseTrailer {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct AudioParameters {
-    /// Equivalent to the HTTP `Accept` header.
-    /// Examples: "audio/wav", "audio/mpeg", "audio/ogg;codecs=opus", "audio/l16".
+    /// The format of the audio, as a media type or its short name, matched
+    /// case-insensitively. Examples: "audio/wav" or "wav", "audio/mpeg" or
+    /// "mp3", "audio/ogg;codecs=opus" or "ogg", "audio/webm;codecs=opus" or
+    /// "webm", "audio/pcm" or "pcm" (16-bit little-endian samples; "audio/l16"
+    /// and "l16" name the same), "audio/pcmu" or "mulaw". "*/*" and
+    /// "application/octet-stream" select WAV. Required: an absent, empty or
+    /// unsupported value ends the call with INVALID_ARGUMENT.
     #[prost(string, optional, tag = "1")]
     pub audio_format: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(int32, optional, tag = "2")]
@@ -670,10 +675,14 @@ pub mod text_to_speech_client {
         }
         /// Streaming text input: the client feeds text incrementally into a single
         /// continuous synthesis. The FIRST client message MUST set `header` (all
-        /// synthesis params; its `text` field may carry the first chunk or be empty);
-        /// subsequent messages set `text_chunk`. End-of-input is `end` or the client
-        /// half-closing the request stream, and `stop` ends the synthesis early.
-        /// Audio frames stream back as they are produced.
+        /// synthesis params; its `text` field may carry the first chunk or be empty)
+        /// and MUST arrive within the engine's stream start timeout of the call
+        /// opening (10 seconds by default), or the call ends with DEADLINE_EXCEEDED;
+        /// an engine that begins draining while it waits for the header ends the
+        /// call with UNAVAILABLE instead. Subsequent messages set `text_chunk`.
+        /// End-of-input is `end` or the client half-closing the request stream, and
+        /// `stop` ends the synthesis early. Audio frames stream back as they are
+        /// produced.
         pub async fn synthesize_streaming(
             &mut self,
             request: impl tonic::IntoStreamingRequest<
@@ -806,10 +815,14 @@ pub mod text_to_speech_server {
             + 'static;
         /// Streaming text input: the client feeds text incrementally into a single
         /// continuous synthesis. The FIRST client message MUST set `header` (all
-        /// synthesis params; its `text` field may carry the first chunk or be empty);
-        /// subsequent messages set `text_chunk`. End-of-input is `end` or the client
-        /// half-closing the request stream, and `stop` ends the synthesis early.
-        /// Audio frames stream back as they are produced.
+        /// synthesis params; its `text` field may carry the first chunk or be empty)
+        /// and MUST arrive within the engine's stream start timeout of the call
+        /// opening (10 seconds by default), or the call ends with DEADLINE_EXCEEDED;
+        /// an engine that begins draining while it waits for the header ends the
+        /// call with UNAVAILABLE instead. Subsequent messages set `text_chunk`.
+        /// End-of-input is `end` or the client half-closing the request stream, and
+        /// `stop` ends the synthesis early. Audio frames stream back as they are
+        /// produced.
         async fn synthesize_streaming(
             &self,
             request: tonic::Request<tonic::Streaming<super::StreamingSynthesisRequest>>,
