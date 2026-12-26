@@ -2,7 +2,7 @@
   "version": "0.6.0",
   "schemas": {
     "rime/speech_to_text.proto": "02f808697824ae78c675857aa69bed8d1182f84f33620675657b0735b029afc4",
-    "rime/text_to_speech.proto": "96e2c9f8eb423383209e8e8d2282444d892113430a36ef79048fdbbd6805c5ad",
+    "rime/text_to_speech.proto": "4ec98aa128cdd23555ed2d284a72081ffa52fa06d8c99b5d1a4b25bc85b9bd93",
     "speech_to_text.asyncapi.yaml": "5e4cfc95751e592aea2aec640684da2cbe0665ce7a627aba547becd6fd0c192d",
     "text_to_speech.asyncapi.yaml": "bad622fdc374baeddb66e07f63d75711b69d46d3d8bdc6009016e23557182b8a"
   }
