@@ -422,7 +422,7 @@ type SynthesisRequest struct {
 	// Per-request pronunciation overrides. Validated against the request
 	// language's phonology (an ill-formed entry fails the request) and applied by
 	// the segmenter and the pronunciation stages. See
-	// engine/src/pipeline/pronunciation.rs.
+	// engine/stages/src/pipeline/pronunciation.rs.
 	CustomLexicon []*PronunciationEntry `protobuf:"bytes,11,rep,name=custom_lexicon,json=customLexicon,proto3" json:"custom_lexicon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -711,8 +711,13 @@ func (x *SynthesisResponseTrailer) GetTimestamps() *Timestamps {
 
 type AudioParameters struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Equivalent to the HTTP `Accept` header.
-	// Examples: "audio/wav", "audio/mpeg", "audio/ogg;codecs=opus", "audio/l16".
+	// The format of the audio, as a media type or its short name, matched
+	// case-insensitively. Examples: "audio/wav" or "wav", "audio/mpeg" or
+	// "mp3", "audio/ogg;codecs=opus" or "ogg", "audio/webm;codecs=opus" or
+	// "webm", "audio/pcm" or "pcm" (16-bit little-endian samples; "audio/l16"
+	// and "l16" name the same), "audio/pcmu" or "mulaw". "*/*" and
+	// "application/octet-stream" select WAV. Required: an absent, empty or
+	// unsupported value ends the call with INVALID_ARGUMENT.
 	AudioFormat     *string  `protobuf:"bytes,1,opt,name=audio_format,json=audioFormat,proto3,oneof" json:"audio_format,omitempty"`
 	SamplingRate    *int32   `protobuf:"varint,2,opt,name=sampling_rate,json=samplingRate,proto3,oneof" json:"sampling_rate,omitempty"`
 	TimeScaleFactor *float32 `protobuf:"fixed32,3,opt,name=time_scale_factor,json=timeScaleFactor,proto3,oneof" json:"time_scale_factor,omitempty"`
